@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevPro | Shavkatov Ibratbek – Full Stack Developer</title>
+   
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff4d4d;
+            --primary-glow: rgba(255, 77, 77, 0.4);
+            --secondary: #7000ff;
+            --secondary-glow: rgba(112, 0, 255, 0.4);
+            --accent: #00e0ff;
+            --dark: #0a0a0f;
+            --darker: #050507;
+            --surface: rgba(20, 20, 30, 0.95);
+            --surface-light: rgba(30, 30, 45, 0.95);
+            --text: #ffffff;
+            --text-dim: rgba(255, 255, 255, 0.7);
+            --text-dimmer: rgba(255, 255, 255, 0.5);
+            --success: #00ff9d;
+            --error: #ff4d6d;
+            --gradient-1: linear-gradient(135deg, var(--primary), var(--secondary));
+            --gradient-2: linear-gradient(45deg, var(--secondary), var(--accent));
+            --gradient-3: linear-gradient(225deg, var(--primary), var(--accent));
+            --shadow-1: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            --shadow-2: 0 30px 60px -15px var(--primary-glow);
+            --shadow-3: 0 40px 70px -20px var(--secondary-glow);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+   
+        * {
+            cursor: none !important;
+        }
+
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: all 0.1s ease;
+            transition-property: width, height, border;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+        }
+
+        .cursor-follower {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 77, 77, 0.15);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: all 0.3s ease;
+            transform: translate(-50%, -50%);
+            backdrop-filter: blur(2px);
+        }
+
+     
+        .tilt {
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+        }
+
+  
+        .neon-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .neon-bg::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 30%, var(--primary-glow) 0%, transparent 30%),
+                radial-gradient(circle at 80% 70%, var(--secondary-glow) 0%, transparent 30%),
+                radial-gradient(circle at 40% 80%, rgba(0, 224, 255, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 70% 20%, rgba(255, 77, 77, 0.2) 0%, transparent 40%);
+            animation: neonPulse 10s ease-in-out infinite;
+        }
+
+        @keyframes neonPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.5; }
+            50% { transform: scale(1.2) rotate(2deg); opacity: 0.8; }
+        }
+
+      
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+     
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gradient-2);
+        }
+
+
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-content {
+            text-align: center;
+        }
+
+        .loader-logo {
+            font-size: 60px;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            animation: glowPulse 2s infinite;
+        }
+
+        .loader-bar {
+            width: 300px;
+            height: 4px;
+            background: var(--surface);
+            border-radius: 2px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loader-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: var(--gradient-1);
+            animation: loadProgress 2s ease-in-out forwards;
+        }
+
+        @keyframes loadProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 20px var(--primary-glow)); }
+            50% { filter: drop-shadow(0 0 40px var(--secondary-glow)); }
+        }
+
+      
+        .nav {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1200px;
+            background: rgba(20, 20, 30, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 77, 77, 0.2);
+            border-radius: 50px;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: var(--shadow-1);
+            animation: slideDown 0.8s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -100%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        .nav-logo {
+            font-size: 28px;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            position: relative;
+            padding: 5px 0;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-1);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+      
+        .hero {
+            min-height: 100vh;
+            padding: 140px 60px 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 60px;
+        }
+
+        .hero-content {
+            flex: 1;
+        }
+
+        .hero-label {
+            font-size: 18px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            animation: fadeInLeft 1s ease;
+        }
+
+        .hero-title {
+            font-size: 80px;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: fadeInLeft 1s ease 0.2s both;
+        }
+
+        .hero-subtitle {
+            font-size: 24px;
+            color: var(--accent);
+            margin-bottom: 30px;
+            animation: fadeInLeft 1s ease 0.4s both;
+        }
+
+        .hero-description {
+            font-size: 18px;
+            color: var(--text-dim);
+            line-height: 1.8;
+            margin-bottom: 40px;
+            max-width: 600px;
+            animation: fadeInLeft 1s ease 0.6s both;
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 50px;
+            margin-bottom: 40px;
+            animation: fadeInLeft 1s ease 0.8s both;
+        }
+
+        .stat-item {
+            text-align: left;
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-dimmer);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 20px;
+            animation: fadeInLeft 1s ease 1s both;
+        }
+
+        .cta-btn {
+            padding: 16px 35px;
+            border-radius: 30px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-primary {
+            background: var(--gradient-1);
+            color: white;
+        }
+
+        .cta-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px var(--primary-glow);
+        }
+
+        .cta-secondary {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+
+        .cta-secondary:hover {
+            background: var(--accent);
+            color: var(--dark);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 224, 255, 0.3);
+        }
+
+        .hero-image {
+            flex: 0 0 450px;
+            position: relative;
+            animation: fadeInRight 1s ease 0.4s both;
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hero-image-wrapper {
+            position: relative;
+            width: 450px;
+            height: 550px;
+        }
+
+        .hero-image-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px solid var(--primary);
+            border-radius: 30px;
+            z-index: -1;
+            animation: borderGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px var(--primary-glow)); }
+            50% { filter: drop-shadow(0 0 40px var(--secondary-glow)); }
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 30px;
+            box-shadow: var(--shadow-1), var(--shadow-2);
+            transition: all 0.5s ease;
+        }
+
+        .hero-image:hover img {
+            transform: scale(1.02);
+            box-shadow: var(--shadow-1), var(--shadow-2), var(--shadow-3);
+        }
+
+        .social-links {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            background: var(--surface);
+            backdrop-filter: blur(10px);
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 77, 77, 0.3);
+            box-shadow: var(--shadow-1);
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: white;
+            font-size: 20px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .social-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.4s ease;
+        }
+
+        .social-link:hover::before {
+            left: 100%;
+        }
+
+        .social-link:hover {
+            transform: translateY(-8px) rotate(360deg) scale(1.1);
+            box-shadow: 0 15px 30px var(--primary-glow);
+        }
+
+       
+        .projects-section {
+            padding: 120px 60px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .section-label {
+            font-size: 18px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 60px;
+            font-weight: 900;
+            margin-bottom: 25px;
+            background: var(--gradient-2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-description {
+            font-size: 18px;
+            color: var(--text-dim);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .project-card {
+            background: var(--surface);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 77, 77, 0.2);
+            border-radius: 30px;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            transform-style: preserve-3d;
+            transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+        }
+
+        .project-card:hover {
+            transform: perspective(1000px) rotateX(2deg) rotateY(2deg) translateY(-15px) scale(1.02);
+            box-shadow: var(--shadow-1), var(--shadow-2), var(--shadow-3);
+            border-color: var(--primary);
+        }
+
+        .project-image {
+            height: 250px;
+            background: var(--gradient-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-image::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+
+        .project-card:hover .project-image::before {
+            transform: translateX(100%);
+        }
+
+        .project-number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 100px;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.1);
+            line-height: 1;
+        }
+
+        .project-content {
+            padding: 30px;
+        }
+
+        .project-category {
+            font-size: 12px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .project-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .project-description {
+            color: var(--text-dim);
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+
+        .project-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tech-badge {
+            padding: 8px 16px;
+            background: rgba(255, 77, 77, 0.1);
+            border: 1px solid rgba(255, 77, 77, 0.3);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .tech-badge:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .project-link {
+            display: inline-block;
+            padding: 12px 30px;
+            background: var(--gradient-1);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .project-link:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 30px var(--primary-glow);
+        }
+
+      
+        .footer {
+            background: var(--darker);
+            border-top: 1px solid rgba(255, 77, 77, 0.2);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .footer-text {
+            color: var(--text-dim);
+            font-size: 14px;
+        }
+
+        .footer-heart {
+            color: var(--primary);
+            animation: heartbeat 1.5s ease infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+     
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+       
+        @media (max-width: 1200px) {
+            .hero {
+                flex-direction: column;
+                text-align: center;
+                padding: 120px 30px 60px;
+            }
+
+            .hero-content {
+                align-items: center;
+            }
+
+            .hero-title {
+                font-size: 60px;
+            }
+
+            .hero-stats {
+                justify-content: center;
+            }
+
+            .hero-cta {
+                justify-content: center;
+            }
+
+            .hero-image {
+                flex: 0 0 auto;
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .hero-image-wrapper {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 450/550;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav {
+                width: 95%;
+                padding: 12px 20px;
+            }
+
+            .nav-menu {
+                gap: 15px;
+            }
+
+            .nav-link {
+                font-size: 14px;
+            }
+
+            .hero-title {
+                font-size: 40px;
+            }
+
+            .hero-subtitle {
+                font-size: 20px;
+            }
+
+            .hero-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .stat-item {
+                text-align: center;
+            }
+
+            .hero-cta {
+                flex-direction: column;
+            }
+
+            .section-title {
+                font-size: 40px;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+       
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+       
+        .text-gradient {
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        
+        .glow {
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 20px var(--primary-glow)); }
+            50% { filter: drop-shadow(0 0 40px var(--secondary-glow)); }
+        }
+    </style>
+</head>
+<body>
+   
+    <canvas id="matrix-canvas"></canvas>
+    
+    
+    <canvas id="particle-canvas"></canvas>
+    
+   
+    <div class="neon-bg"></div>
+
+  
+    <div class="cursor"></div>
+    <div class="cursor-follower"></div>
+
+
+    <div class="loader" id="loader">
+        <div class="loader-content">
+            <div class="loader-logo">DevPro</div>
+            <div class="loader-bar">
+                <div class="loader-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="portfolio-wrapper" id="portfolioWrapper" style="display: block;">
+        
+        <nav class="nav">
+            <div class="nav-logo">DevPro</div>
+            <div class="nav-menu">
+                <a href="#hero" class="nav-link">Bosh sahifa</a>
+                <a href="#projects" class="nav-link">Loyihalar</a>
+                <a href="#contact" class="nav-link">Bog'lanish</a>
+            </div>
+        </nav>
+
+       
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <div class="hero-label">Full Stack Developer</div>
+                <h1 class="hero-title" id="heroName">Shavkatov Ibratbek</h1>
+                <p class="hero-subtitle">React • Node.js • AI Specialist</p>
+                <p class="hero-description">
+                    Men 5+ yillik tajribaga ega Full Stack dasturchiman. Zamonaviy texnologiyalar yordamida 
+                    yuqori samarali, skalablanuvchi va innovatsion web ilovalar yarataman. Har bir loyihaga 
+                    individual yondashib, mijozlarimning biznes maqsadlariga erishishiga yordam beraman.
+                </p>
+
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label">Loyihalar</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">5+</div>
+                        <div class="stat-label">Yillik tajriba</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Mijoz qoniqishi</div>
+                    </div>
+                </div>
+
+                <div class="hero-cta">
+                    <a href="#projects" class="cta-btn cta-primary">
+                        <i class="fas fa-project-diagram"></i> Loyihalar
+                    </a>
+                    <a href="#contact" class="cta-btn cta-secondary">
+                        <i class="fas fa-envelope"></i> Bog'lanish
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-image">
+                <div class="hero-image-wrapper">
+                    <img src="https://ui-avatars.com/api/?name=Shavkatov+Ibratbek&size=450&background=ff4d4d&color=fff&bold=true&font-size=0.30" alt="Shavkatov Ibratbek" id="profileImage">
+                    
+                    <div class="social-links">
+                        <a href="#" class="social-link" title="GitHub"><i class="fab fa-github"></i></a>
+                        <a href="#" class="social-link" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link" title="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link" title="Telegram"><i class="fab fa-telegram-plane"></i></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="projects-section" id="projects">
+            <div class="section-header">
+                <div class="section-label">Portfolio</div>
+                <h2 class="section-title">Mening Loyihalarim</h2>
+                <p class="section-description">
+                    Har bir loyiha innovatsion yondashuv va zamonaviy texnologiyalar asosida yaratilgan. 
+                    Quyida mening eng sara ishlarim bilan tanishishingiz mumkin.
+                </p>
+            </div>
+
+            <div class="projects-grid" id="projectsGrid"></div>
+        </section>
+
+    
+        <footer class="footer">
+            <p class="footer-text">
+                <i class="fas fa-code"></i> with <span class="footer-heart">❤️</span> by Shavkatov Ibratbek
+            </p>
+        </footer>
+    </div>
+
+    <script>
+       
+        const matrixCanvas = document.getElementById('matrix-canvas');
+        const matrixCtx = matrixCanvas.getContext('2d');
+
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+
+        const matrixChars = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン";
+        const matrixColumns = matrixCanvas.width / 20;
+        const matrixDrops = [];
+
+        for (let x = 0; x < matrixColumns; x++) {
+            matrixDrops[x] = 1;
+        }
+
+        function drawMatrix() {
+            matrixCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+
+            matrixCtx.fillStyle = '#ff4d4d';
+            matrixCtx.font = '15px monospace';
+
+            for (let i = 0; i < matrixDrops.length; i++) {
+                const text = matrixChars.charAt(Math.floor(Math.random() * matrixChars.length));
+                matrixCtx.fillText(text, i * 20, matrixDrops[i] * 20);
+
+                if (matrixDrops[i] * 20 > matrixCanvas.height && Math.random() > 0.975) {
+                    matrixDrops[i] = 0;
+                }
+                matrixDrops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        
+        const particleCanvas = document.getElementById('particle-canvas');
+        const particleCtx = particleCanvas.getContext('2d');
+
+        particleCanvas.width = window.innerWidth;
+        particleCanvas.height = window.innerHeight;
+
+        let particles = [];
+        const particleCount = 100;
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push({
+                x: Math.random() * particleCanvas.width,
+                y: Math.random() * particleCanvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                size: Math.random() * 2 + 1
+            });
+        }
+
+        function drawParticles() {
+            particleCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+            
+            particles.forEach((particle, i) => {
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+
+                if (particle.x < 0 || particle.x > particleCanvas.width) particle.vx *= -1;
+                if (particle.y < 0 || particle.y > particleCanvas.height) particle.vy *= -1;
+
+                particleCtx.beginPath();
+                particleCtx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+                particleCtx.fillStyle = '#ff4d4d';
+                particleCtx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[j].x - particle.x;
+                    const dy = particles[j].y - particle.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 100) {
+                        particleCtx.beginPath();
+                        particleCtx.strokeStyle = `rgba(255, 77, 77, ${1 - distance / 100})`;
+                        particleCtx.lineWidth = 0.5;
+                        particleCtx.moveTo(particle.x, particle.y);
+                        particleCtx.lineTo(particles[j].x, particles[j].y);
+                        particleCtx.stroke();
+                    }
+                }
+            });
+
+            requestAnimationFrame(drawParticles);
+        }
+
+        drawParticles();
+
+        
+        const cursor = document.querySelector('.cursor');
+        const cursorFollower = document.querySelector('.cursor-follower');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            cursorFollower.style.left = e.clientX + 'px';
+            cursorFollower.style.top = e.clientY + 'px';
+        });
+
+        document.addEventListener('mousedown', () => {
+            cursor.style.width = '15px';
+            cursor.style.height = '15px';
+            cursorFollower.style.width = '50px';
+            cursorFollower.style.height = '50px';
+        });
+
+        document.addEventListener('mouseup', () => {
+            cursor.style.width = '20px';
+            cursor.style.height = '20px';
+            cursorFollower.style.width = '40px';
+            cursorFollower.style.height = '40px';
+        });
+
+       
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 2000);
+        });
+
+        const projects = [
+            {
+                id: 1,
+                category: "AI Platform",
+                title: "E-Maktab AI",
+                description: "Sun'iy intellekt asosidagi maktab boshqaruv tizimi",
+                icon: "🎓",
+                tech: ["React", "Python", "TensorFlow", "MongoDB"],
+                link: "https://ibratbek1.github.io/Emaktab1/"
+            },
+            {
+                id: 2,
+                category: "Mobile App",
+                title: "Smart Oshxona",
+                description: "Avtomatlashtirilgan maktab ovqatlanish tizimi",
+                icon: "🍱",
+                tech: ["React Native", "Firebase", "Node.js"],
+                link: "https://ibratbek1.github.io/oshxona1/"
+            },
+            {
+                id: 3,
+                category: "Cloud Platform",
+                title: "Digital Katalog",
+                description: "Bulutli texnologiyalar asosidagi elektron kutubxona",
+                icon: "📚",
+                tech: ["Vue.js", "AWS", "PostgreSQL", "Docker"],
+                link: "https://ibratbek1.github.io/qatalog/"
+            },
+            {
+                id: 4,
+                category: "Analytics",
+                title: "Reyting Pro",
+                description: "Real-time ma'lumotlar asosidagi reyting tizimi",
+                icon: "📊",
+                tech: ["Angular", "Python", "WebSocket", "Redis"],
+                link: "https://ibratbek1.github.io/library/"
+            },
+            {
+                id: 5,
+                category: "Web Platform",
+                title: "Portal Ultra",
+                description: "Keng qamrovli ta'lim portali",
+                icon: "🌐",
+                tech: ["Next.js", "GraphQL", "TypeScript", "Prisma"],
+                link: "https://ibratbek1.github.io/portal1/"
+            },
+            {
+                id: 6,
+                category: "Testing Platform",
+                title: "Test Master",
+                description: "Interaktiv test va baholash tizimi",
+                icon: "📝",
+                tech: ["React", "Node.js", "MongoDB", "Socket.io"],
+                link: "https://ibratbek1.github.io/Test/"
+            },
+            {
+                id: 7,
+                category: "Gallery App",
+                title: "Allbom Pro",
+                description: "Professional media galereya",
+                icon: "🖼️",
+                tech: ["Vue.js", "Express", "Cloudinary", "MongoDB"],
+                link: "https://ibratbek1.github.io/Allbom/"
+            },
+            {
+                id: 8,
+                category: "Quiz Platform",
+                title: "Quiz Challenge",
+                description: "Interaktiv viktorina o'yinlari platformasi",
+                icon: "🎮",
+                tech: ["React", "Node.js", "PostgreSQL", "Redis"],
+                link: "https://ibratbek1.github.io/QUIZ/"
+            }
+        ];
+
+        
+        function loadProjects() {
+            const grid = document.getElementById('projectsGrid');
+            grid.innerHTML = projects.map(project => `
+                <div class="project-card tilt">
+                    <div class="project-image">
+                        ${project.icon}
+                        <div class="project-number">${String(project.id).padStart(2, '0')}</div>
+                    </div>
+                    <div class="project-content">
+                        <div class="project-category">${project.category}</div>
+                        <h3 class="project-title">${project.title}</h3>
+                        <p class="project-description">${project.description}</p>
+                        <div class="project-tech">
+                            ${project.tech.map(tech => `<span class="tech-badge">${tech}</span>`).join('')}
+                        </div>
+                        <a href="${project.link}" class="project-link" target="_blank">
+                            <i class="fas fa-external-link-alt"></i> Loyihani ko'rish
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        loadProjects();
+
+        
+        document.querySelectorAll('.tilt').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.02)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+            });
+        });
+
+        
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+       
+        window.addEventListener('resize', () => {
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+            particleCanvas.width = window.innerWidth;
+            particleCanvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
